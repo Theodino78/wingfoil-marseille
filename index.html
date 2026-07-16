@@ -426,11 +426,43 @@
         return closest;
     }
 
-    async function fetchSpotData(spot) {
-        const url = `https://api.open-meteo.com/v1/meteofrance?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=Europe%2FParis&forecast_days=3`;
+    async function fetchAllSpots() {
+        const lats = SPOTS.map(s => s.lat).join(',');
+        const lons = SPOTS.map(s => s.lon).join(',');
+        const url = `https://api.open-meteo.com/v1/meteofrance?latitude=${lats}&longitude=${lons}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=Europe%2FParis&forecast_days=6`;
         const resp = await fetch(url);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         return resp.json();
+    }
+
+    function computeJ5Trend(hourly, idx, spot) {
+        // Compute daily summary for each of the next 5 days
+        const days = [];
+        const now = new Date(hourly.time[idx]);
+        for (let d = 0; d < 5; d++) {
+            const targetDate = new Date(now);
+            targetDate.setDate(targetDate.getDate() + d);
+            const dateStr = targetDate.toISOString().slice(0, 10);
+            const dayName = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'][targetDate.getDay()];
+            let winds = [], goHours = 0, marginalHours = 0;
+            for (let i = 0; i < hourly.time.length; i++) {
+                if (!hourly.time[i].startsWith(dateStr)) continue;
+                const h = new Date(hourly.time[i]).getHours();
+                if (h < 7 || h > 20) continue;
+                const w = hourly.wind_speed_10m[i];
+                if (w != null) winds.push(w);
+                const s = getStatus(w, hourly.wind_gusts_10m[i], hourly.wind_direction_10m[i], spot);
+                if (s === 'go') goHours++;
+                else if (s === 'marginal') marginalHours++;
+            }
+            const avg = winds.length ? Math.round(winds.reduce((a,b)=>a+b,0)/winds.length) : 0;
+            const max = winds.length ? Math.round(Math.max(...winds)) : 0;
+            let rating = 'no';
+            if (goHours >= 3) rating = 'go';
+            else if (goHours + marginalHours >= 3) rating = 'marginal';
+            days.push({ day: d === 0 ? "Auj" : d === 1 ? "Dem" : dayName, avg, max, rating, goHours, marginalHours });
+        }
+        return days;
     }
 
     function renderSpotCard(spot, data) {
@@ -491,6 +523,18 @@
         const dominantDir = hourly.wind_direction_10m.slice(idx, idx + 12).filter(v => v != null);
         const avgDir = dominantDir.length ? Math.round(dominantDir.reduce((a, b) => a + b, 0) / dominantDir.length) : 0;
 
+        // J+5 trend
+        const j5 = computeJ5Trend(hourly, idx, spot);
+        const j5Html = j5.map(d => {
+            const color = d.rating === 'go' ? 'var(--green)' : d.rating === 'marginal' ? 'var(--orange)' : 'var(--red)';
+            return `<div style="flex:1;text-align:center;padding:6px 4px;background:var(--surface);border-radius:6px;border-top:3px solid ${color};">
+                <div style="font-size:0.65rem;color:var(--muted);">${d.day}</div>
+                <div style="font-size:0.9rem;font-weight:700;color:${color};">${d.avg}</div>
+                <div style="font-size:0.6rem;color:var(--muted);">max ${d.max}</div>
+                <div style="font-size:0.6rem;">${d.goHours + d.marginalHours}h rideable</div>
+            </div>`;
+        }).join('');
+
         return `
             <div class="spot-card status-${status}">
                 <div class="spot-header">
@@ -536,6 +580,10 @@
                     <div class="forecast-label">Prévision heure par heure (48h)</div>
                     <div class="forecast-timeline">${timelineHtml}</div>
                 </div>
+                <div class="forecast-section" style="margin-top:8px;">
+                    <div class="forecast-label">Tendance J+5</div>
+                    <div style="display:flex;gap:4px;">${j5Html}</div>
+                </div>
                 <div style="margin-top:8px;font-size:0.7rem;color:var(--muted);font-style:italic;">${spot.notes}${spot.windguru ? ` · <a href="https://www.windguru.cz/${spot.windguru}" target="_blank" style="color:var(--blue);text-decoration:none;">Windguru ↗</a>` : ''}</div>
             </div>
         `;
@@ -547,8 +595,8 @@
         const grid = document.getElementById('spotsGrid');
 
         try {
-            const results = await Promise.all(SPOTS.map(fetchSpotData));
-            grid.innerHTML = SPOTS.map((spot, i) => renderSpotCard(spot, results[i])).join('');
+            const allData = await fetchAllSpots();
+            grid.innerHTML = SPOTS.map((spot, i) => renderSpotCard(spot, allData[i])).join('');
             document.getElementById('lastUpdate').textContent = `⟳ ${new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})} — prochaine MAJ auto dans 10 min`;
         } catch (e) {
             grid.innerHTML = `<div style="color:var(--red);grid-column:1/-1;text-align:center;padding:40px;">❌ Erreur : ${e.message}<br><small>Réessayez dans quelques secondes</small></div>`;
