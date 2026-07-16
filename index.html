@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪁 Wing Foil Marseille — AROME 48h</title>
+    <style>
+        :root {
+            --bg: #0a1628;
+            --card: #121f35;
+            --card-hover: #182944;
+            --green: #00e676;
+            --orange: #ff9100;
+            --red: #ff5252;
+            --blue: #40c4ff;
+            --purple: #b388ff;
+            --text: #e8eaf6;
+            --muted: #78909c;
+            --border: #1e3a5f;
+            --surface: #0d1b2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(64,196,255,0.08), rgba(0,230,118,0.05));
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--blue), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header .subtitle {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .header .source {
+            color: var(--purple);
+            font-size: 0.75rem;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto 16px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .last-update {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        .legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 14px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .spot-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .spot-card:hover {
+            background: var(--card-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .spot-card.status-go { border-left: 4px solid var(--green); }
+        .spot-card.status-marginal { border-left: 4px solid var(--orange); }
+        .spot-card.status-no { border-left: 4px solid var(--red); }
+        .spot-card.status-loading { border-left: 4px solid var(--muted); }
+
+        .spot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .spot-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+        .spot-zone {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .spot-badges {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .badge-water {
+            background: rgba(64,196,255,0.12);
+            color: var(--blue);
+        }
+        .badge-level {
+            background: rgba(179,136,255,0.12);
+            color: var(--purple);
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-badge.go { background: rgba(0,230,118,0.15); color: var(--green); }
+        .status-badge.marginal { background: rgba(255,145,0,0.15); color: var(--orange); }
+        .status-badge.no { background: rgba(255,82,82,0.12); color: var(--red); }
+
+        .conditions-now {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 10px;
+            background: var(--surface);
+            border-radius: 10px;
+        }
+        .cond-item {
+            text-align: center;
+        }
+        .cond-item .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .cond-item .label {
+            font-size: 0.65rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+        .trend-up { background: rgba(0,230,118,0.1); color: var(--green); }
+        .trend-down { background: rgba(255,82,82,0.1); color: var(--red); }
+        .trend-stable { background: rgba(120,144,156,0.1); color: var(--muted); }
+
+        .forecast-section {
+            margin-top: 12px;
+        }
+        .forecast-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .forecast-timeline {
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+        .forecast-timeline::-webkit-scrollbar { height: 4px; }
+        .forecast-timeline::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+        .fc-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 28px;
+            padding: 3px 1px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+        }
+        .fc-block .fc-time {
+            color: var(--muted);
+            font-size: 0.6rem;
+        }
+        .fc-block .fc-wind {
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .fc-block .fc-dir {
+            font-size: 0.6rem;
+            color: var(--muted);
+        }
+        .fc-block.fc-go .fc-wind { color: var(--green); }
+        .fc-block.fc-marginal .fc-wind { color: var(--orange); }
+        .fc-block.fc-no .fc-wind { color: var(--red); }
+        .fc-block.fc-night { background: rgba(0,0,0,0.2); }
+        .fc-day-sep {
+            min-width: 2px;
+            background: var(--border);
+            margin: 0 3px;
+            border-radius: 1px;
+        }
+
+        .trend-summary {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: var(--surface);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+        .trend-summary strong {
+            color: var(--text);
+        }
+        .windows-list {
+            margin-top: 8px;
+            font-size: 0.75rem;
+        }
+        .window-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 0;
+        }
+        .window-item .w-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+        .window-item.w-marginal .w-dot { background: var(--orange); }
+
+        .refresh-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), #0288d1);
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(64,196,255,0.3);
+            transition: transform 0.2s;
+            z-index: 100;
+        }
+        .refresh-btn:hover { transform: scale(1.1); }
+        .refresh-btn.spinning { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .grid { grid-template-columns: 1fr; gap: 10px; }
+            .header h1 { font-size: 1.4rem; }
+            .conditions-now { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🪁 Wing Foil Marseille</h1>
+        <div class="subtitle">Prévisions 48h — Spots débutant & intermédiaire</div>
+        <div class="source">📡 Source : Modèle AROME (Météo-France) — résolution 1.3 km</div>
+    </div>
+    <div class="meta-row">
+        <div class="last-update" id="lastUpdate">Chargement...</div>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>GO</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Marginal</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>No Go</div>
+        </div>
+    </div>
+    <div class="grid" id="spotsGrid"></div>
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshAll()">↻</button>
+
+    <script>
+    const SPOTS = [
+        { name: "Le Jaï", zone: "Étang de Berre", water: "Eau plate", level: "Débutant", lat: 43.438, lon: 5.105, favorable_dir: [[250, 290]], notes: "Spot école de référence", windguru: 205730 },
+        { name: "Plage des Marettes", zone: "Étang de Berre — Vitrolles", water: "Eau plate", level: "Débutant", lat: 43.445, lon: 5.250, favorable_dir: [[290, 340]], notes: "Ponton bois, sable" },
+        { name: "Plage de Ferrières", zone: "Étang de Berre — Martigues", water: "Eau plate", level: "Débutant", lat: 43.405, lon: 5.055, favorable_dir: [[120, 180]], notes: "Onshore par SE, retour plage facile" },
+        { name: "Anse des Laurons", zone: "Côte Bleue — Martigues", water: "Mer abritée", level: "Débutant", lat: 43.330, lon: 5.050, favorable_dir: [[290, 340]], notes: "Eau profonde, sûr" },
+        { name: "Anse de Tamaris", zone: "Côte Bleue", water: "Mer abritée", level: "Débutant", lat: 43.330, lon: 5.220, favorable_dir: [[200, 250], [120, 160]], notes: "Pontons dockstart ; bondé l'été" },
+        { name: "Anse de Bonnieu", zone: "Côte Bleue", water: "Mer abritée", level: "Débutant", lat: 43.335, lon: 5.200, favorable_dir: [[180, 315]], notes: "Attention profondeur faible" },
+        { name: "La Pointe Rouge", zone: "Marseille 8e", water: "Mer ouverte", level: "Intermédiaire", lat: 43.245, lon: 5.370, favorable_dir: [[270, 330]], notes: "Mistral NW. Éviter E/NE/SE offshore" },
+        { name: "Baie de La Ciotat", zone: "~1h de Marseille", water: "Mer ouverte", level: "Intermédiaire", lat: 43.175, lon: 5.610, favorable_dir: [[200, 250]], notes: "Fond sable, marcher un peu" }
+    ];
+
+    const WIND = { min: 12, ideal_min: 15, ideal_max: 18, max: 22, gust_max: 28 };
+    const WATER_COLORS = { 'Eau plate': '#40c4ff', 'Mer abritée': '#00bcd4', 'Mer ouverte': '#0288d1' };
+
+    function isDirectionFavorable(dir, ranges) {
+        return ranges.some(([from, to]) => {
+            if (from <= to) return dir >= from && dir <= to;
+            return dir >= from || dir <= to;
+        });
+    }
+
+    function getStatus(windSpeed, windGust, windDir, spot) {
+        if (windSpeed == null) return 'loading';
+        const dirOk = isDirectionFavorable(windDir, spot.favorable_dir);
+        const gustOk = windGust <= WIND.gust_max;
+        const inWindow = windSpeed >= WIND.min && windSpeed <= WIND.max;
+        const ideal = windSpeed >= WIND.ideal_min && windSpeed <= WIND.ideal_max;
+        if (dirOk && inWindow && gustOk && ideal) return 'go';
+        if (dirOk && inWindow && gustOk) return 'marginal';
+        if (dirOk && windSpeed >= WIND.min - 2 && windSpeed <= WIND.max + 3 && gustOk) return 'marginal';
+        return 'no';
+    }
+
+    function dirToLabel(deg) {
+        const labels = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+        return labels[Math.round(deg / 22.5) % 16];
+    }
+
+    function dirToArrow(deg) {
+        const arrows = ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘'];
+        return arrows[Math.round(deg / 45) % 8];
+    }
+
+    function computeTrend(hourlyWinds, startIdx, hours) {
+        if (startIdx < 0) return { direction: 'stable', text: 'Stable' };
+        const slice = hourlyWinds.slice(startIdx, startIdx + hours).filter(v => v != null);
+        if (slice.length < 4) return { direction: 'stable', text: 'Stable' };
+        const firstHalf = slice.slice(0, Math.floor(slice.length / 2));
+        const secondHalf = slice.slice(Math.floor(slice.length / 2));
+        const avg1 = firstHalf.reduce((a, b) => a + b, 0) / firstHalf.length;
+        const avg2 = secondHalf.reduce((a, b) => a + b, 0) / secondHalf.length;
+        const diff = avg2 - avg1;
+        if (diff > 3) return { direction: 'up', text: `↑ Renforcement (+${Math.round(diff)}kn)` };
+        if (diff < -3) return { direction: 'down', text: `↓ Faiblit (${Math.round(diff)}kn)` };
+        return { direction: 'stable', text: '→ Stable' };
+    }
+
+    function findWindows(hourly, startIdx, spot) {
+        const windows = [];
+        let inWindow = false;
+        let windowStart = null;
+        for (let i = startIdx; i < Math.min(startIdx + 48, hourly.time.length); i++) {
+            const h = new Date(hourly.time[i]).getHours();
+            if (h < 7 || h > 20) continue; // daylight only
+            const s = getStatus(hourly.wind_speed_10m[i], hourly.wind_gusts_10m[i], hourly.wind_direction_10m[i], spot);
+            if ((s === 'go' || s === 'marginal') && !inWindow) {
+                inWindow = true;
+                windowStart = { idx: i, status: s };
+            } else if (s === 'no' && inWindow) {
+                windows.push({ from: hourly.time[windowStart.idx], to: hourly.time[i - 1], status: windowStart.status });
+                inWindow = false;
+            }
+        }
+        if (inWindow) {
+            const endIdx = Math.min(startIdx + 47, hourly.time.length - 1);
+            windows.push({ from: hourly.time[windowStart.idx], to: hourly.time[endIdx], status: windowStart.status });
+        }
+        return windows;
+    }
+
+    function formatTime(isoStr) {
+        const d = new Date(isoStr);
+        return d.getHours().toString().padStart(2, '0') + 'h';
+    }
+
+    function formatDay(isoStr) {
+        const d = new Date(isoStr);
+        const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+        return days[d.getDay()] + ' ' + d.getDate();
+    }
+
+    function getCurrentHourIndex(times) {
+        const now = new Date();
+        now.setMinutes(0, 0, 0);
+        const nowISO = now.toISOString().slice(0, 13);
+        for (let i = 0; i < times.length; i++) {
+            if (times[i].startsWith(nowISO)) return i;
+        }
+        // Fallback: find nearest
+        const nowMs = now.getTime();
+        let closest = 0;
+        let minDiff = Infinity;
+        for (let i = 0; i < times.length; i++) {
+            const diff = Math.abs(new Date(times[i]).getTime() - nowMs);
+            if (diff < minDiff) { minDiff = diff; closest = i; }
+        }
+        return closest;
+    }
+
+    async function fetchSpotData(spot) {
+        const url = `https://api.open-meteo.com/v1/meteofrance?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=Europe%2FParis&forecast_days=3`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return resp.json();
+    }
+
+    function renderSpotCard(spot, data) {
+        const hourly = data.hourly;
+        const idx = getCurrentHourIndex(hourly.time);
+        const w = hourly.wind_speed_10m[idx];
+        const g = hourly.wind_gusts_10m[idx];
+        const d = hourly.wind_direction_10m[idx];
+        const status = getStatus(w, g, d, spot);
+        const statusLabels = { go: '🟢 GO', marginal: '🟠 Marginal', no: '🔴 No Go', loading: '⏳' };
+
+        // Trend over next 12h
+        const trend = computeTrend(hourly.wind_speed_10m, idx, 12);
+        // Windows in next 48h
+        const windows = findWindows(hourly, idx, spot);
+
+        // Build 48h timeline
+        let timelineHtml = '';
+        let lastDay = '';
+        for (let i = idx; i < Math.min(idx + 48, hourly.time.length); i++) {
+            const dt = new Date(hourly.time[i]);
+            const day = formatDay(hourly.time[i]);
+            const h = dt.getHours();
+            if (day !== lastDay && lastDay !== '') {
+                timelineHtml += `<div class="fc-day-sep"></div>`;
+            }
+            lastDay = day;
+            const ws = hourly.wind_speed_10m[i];
+            const wd = hourly.wind_direction_10m[i];
+            const wg = hourly.wind_gusts_10m[i];
+            const s = getStatus(ws, wg, wd, spot);
+            const isNight = h < 7 || h >= 21;
+            timelineHtml += `<div class="fc-block fc-${s} ${isNight ? 'fc-night' : ''}">
+                <span class="fc-time">${h}h</span>
+                <span class="fc-wind">${ws != null ? Math.round(ws) : '-'}</span>
+                <span class="fc-dir">${wd != null ? dirToLabel(wd) : ''}</span>
+            </div>`;
+        }
+
+        // Windows summary
+        let windowsHtml = '';
+        if (windows.length > 0) {
+            windowsHtml = windows.slice(0, 4).map(win => {
+                const fromDay = formatDay(win.from);
+                const fromTime = formatTime(win.from);
+                const toTime = formatTime(win.to);
+                const cls = win.status === 'go' ? '' : 'w-marginal';
+                return `<div class="window-item ${cls}"><span class="w-dot"></span>${fromDay} ${fromTime}–${toTime}</div>`;
+            }).join('');
+        } else {
+            windowsHtml = '<div style="color:var(--red);font-size:0.75rem;">Aucune fenêtre dans les 48h</div>';
+        }
+
+        // Trend summary text
+        const avgWind = hourly.wind_speed_10m.slice(idx, idx + 12).filter(v => v != null);
+        const avg = avgWind.length ? Math.round(avgWind.reduce((a, b) => a + b, 0) / avgWind.length) : '?';
+        const maxWind = avgWind.length ? Math.round(Math.max(...avgWind)) : '?';
+        const dominantDir = hourly.wind_direction_10m.slice(idx, idx + 12).filter(v => v != null);
+        const avgDir = dominantDir.length ? Math.round(dominantDir.reduce((a, b) => a + b, 0) / dominantDir.length) : 0;
+
+        return `
+            <div class="spot-card status-${status}">
+                <div class="spot-header">
+                    <div>
+                        <div class="spot-name">${spot.name}</div>
+                        <div class="spot-zone">${spot.zone}</div>
+                    </div>
+                    <div class="spot-badges">
+                        <span class="badge badge-water">${spot.water}</span>
+                        <span class="badge badge-level">${spot.level}</span>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span class="status-badge ${status}">${statusLabels[status]}</span>
+                    <span class="trend-indicator trend-${trend.direction}">${trend.text}</span>
+                </div>
+                <div class="conditions-now">
+                    <div class="cond-item">
+                        <div class="value">${w != null ? Math.round(w) : '-'}<small style="font-size:0.7rem">kn</small></div>
+                        <div class="label">Vent</div>
+                    </div>
+                    <div class="cond-item">
+                        <div class="value">${g != null ? Math.round(g) : '-'}<small style="font-size:0.7rem">kn</small></div>
+                        <div class="label">Rafales</div>
+                    </div>
+                    <div class="cond-item">
+                        <div class="value">${d != null ? dirToArrow(d) + ' ' + dirToLabel(d) : '-'}</div>
+                        <div class="label">${d != null ? Math.round(d) + '°' : 'Dir.'}</div>
+                    </div>
+                    <div class="cond-item">
+                        <div class="value">${avg}<small style="font-size:0.7rem">kn</small></div>
+                        <div class="label">Moy. 12h</div>
+                    </div>
+                </div>
+                <div class="trend-summary">
+                    <strong>Tendance 48h :</strong> Vent moyen ${avg} kn, max ${maxWind} kn, dominant ${dirToLabel(avgDir)}
+                    <div class="windows-list">
+                        <strong>Fenêtres :</strong>
+                        ${windowsHtml}
+                    </div>
+                </div>
+                <div class="forecast-section">
+                    <div class="forecast-label">Prévision heure par heure (48h)</div>
+                    <div class="forecast-timeline">${timelineHtml}</div>
+                </div>
+                <div style="margin-top:8px;font-size:0.7rem;color:var(--muted);font-style:italic;">${spot.notes}${spot.windguru ? ` · <a href="https://www.windguru.cz/${spot.windguru}" target="_blank" style="color:var(--blue);text-decoration:none;">Windguru ↗</a>` : ''}</div>
+            </div>
+        `;
+    }
+
+    async function refreshAll() {
+        const btn = document.getElementById('refreshBtn');
+        btn.classList.add('spinning');
+        const grid = document.getElementById('spotsGrid');
+
+        try {
+            const results = await Promise.all(SPOTS.map(fetchSpotData));
+            grid.innerHTML = SPOTS.map((spot, i) => renderSpotCard(spot, results[i])).join('');
+            document.getElementById('lastUpdate').textContent = `⟳ ${new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})} — prochaine MAJ auto dans 10 min`;
+        } catch (e) {
+            grid.innerHTML = `<div style="color:var(--red);grid-column:1/-1;text-align:center;padding:40px;">❌ Erreur : ${e.message}<br><small>Réessayez dans quelques secondes</small></div>`;
+        }
+
+        btn.classList.remove('spinning');
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 10 * 60 * 1000);
+    </script>
+</body>
+</html>

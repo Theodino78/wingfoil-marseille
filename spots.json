@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "description": "Spots wing foil débutant autour de Marseille",
+    "wind_unit": "knots",
+    "beginner_wind": { "min": 12, "ideal_min": 15, "ideal_max": 18, "max": 22, "gust_max": 28 },
+    "updated": "2026-07-16"
+  },
+  "spots": [
+    { "name": "Le Jaï", "zone": "Étang de Berre", "water": "flat", "level": "beginner", "lat": 43.438, "lon": 5.105, "favorable_dir": [[250, 290]], "notes": "Spot école de référence" },
+    { "name": "Plage des Marettes", "zone": "Étang de Berre — Vitrolles", "water": "flat", "level": "beginner", "lat": 43.445, "lon": 5.250, "favorable_dir": [[290, 340]], "notes": "Ponton bois, sable" },
+    { "name": "Plage de Ferrières", "zone": "Étang de Berre — Martigues", "water": "flat", "level": "beginner", "lat": 43.405, "lon": 5.055, "favorable_dir": [[120, 180]], "notes": "Onshore par SE, retour plage facile" },
+    { "name": "Anse des Laurons", "zone": "Côte Bleue — Martigues", "water": "protected_sea", "level": "beginner", "lat": 43.330, "lon": 5.050, "favorable_dir": [[290, 340]], "notes": "Eau profonde, sûr pour apprendre en mer" },
+    { "name": "Anse de Tamaris", "zone": "Côte Bleue", "water": "protected_sea", "level": "beginner", "lat": 43.330, "lon": 5.220, "favorable_dir": [[200, 250], [120, 160]], "notes": "Pontons dockstart ; bondé l'été" },
+    { "name": "Anse de Bonnieu", "zone": "Côte Bleue", "water": "protected_sea", "level": "beginner", "lat": 43.335, "lon": 5.200, "favorable_dir": [[180, 315]], "notes": "Attention profondeur faible par endroits" },
+    { "name": "La Pointe Rouge", "zone": "Marseille 8e", "water": "open_sea", "level": "intermediate", "lat": 43.245, "lon": 5.370, "favorable_dir": [[270, 330]], "notes": "Mistral NW. ÉVITER E/NE/SE (offshore) en débutant" },
+    { "name": "Baie de La Ciotat", "zone": "~1h de Marseille", "water": "open_sea", "level": "intermediate", "lat": 43.175, "lon": 5.610, "favorable_dir": [[200, 250]], "notes": "Fond sable, marcher un peu" }
+  ]
+}
