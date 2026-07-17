@@ -15,6 +15,6 @@
     { "name": "Anse de Bonnieu", "zone": "Côte Bleue", "water": "protected_sea", "level": "beginner", "lat": 43.335, "lon": 5.200, "favorable_dir": [[180, 315]], "notes": "Attention profondeur faible par endroits" },
     { "name": "La Pointe Rouge", "zone": "Marseille 8e", "water": "open_sea", "level": "intermediate", "lat": 43.245, "lon": 5.370, "favorable_dir": [[270, 330]], "notes": "Mistral NW. ÉVITER E/NE/SE (offshore) en débutant" },
     { "name": "Baie de La Ciotat", "zone": "~1h de Marseille", "water": "open_sea", "level": "intermediate", "lat": 43.175, "lon": 5.610, "favorable_dir": [[200, 250]], "notes": "Fond sable, marcher un peu" },
-    { "name": "L'Almanarre", "zone": "Hyères (~1h30)", "water": "flat", "level": "beginner", "lat": 43.073, "lon": 6.131, "favorable_dir": [[80, 180], [280, 340]], "notes": "Lagune plate côté sud, plage côté Mistral. Spot mythique" }
+    { "name": "L'Almanarre", "zone": "Hyères (~1h30)", "water": "flat", "level": "beginner", "lat": 43.073, "lon": 6.131, "favorable_dir": [[80, 340]], "notes": "Lagune plate côté sud, plage côté Mistral. Spot mythique" }
   ]
 }
