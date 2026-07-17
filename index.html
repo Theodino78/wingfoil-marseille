@@ -379,21 +379,29 @@
         const windows = [];
         let inWindow = false;
         let windowStart = null;
+        let lastDayIdx = null;
         for (let i = startIdx; i < Math.min(startIdx + 48, hourly.time.length); i++) {
             const h = new Date(hourly.time[i]).getHours();
-            if (h < 7 || h > 20) continue; // daylight only
+            if (h < 7 || h > 20) {
+                // Night boundary: close any open window
+                if (inWindow) {
+                    windows.push({ from: hourly.time[windowStart.idx], to: hourly.time[lastDayIdx], status: windowStart.status });
+                    inWindow = false;
+                }
+                continue;
+            }
             const s = getStatus(hourly.wind_speed_10m[i], hourly.wind_gusts_10m[i], hourly.wind_direction_10m[i], spot);
             if ((s === 'go' || s === 'marginal') && !inWindow) {
                 inWindow = true;
                 windowStart = { idx: i, status: s };
             } else if (s === 'no' && inWindow) {
-                windows.push({ from: hourly.time[windowStart.idx], to: hourly.time[i - 1], status: windowStart.status });
+                windows.push({ from: hourly.time[windowStart.idx], to: hourly.time[lastDayIdx], status: windowStart.status });
                 inWindow = false;
             }
+            lastDayIdx = i;
         }
-        if (inWindow) {
-            const endIdx = Math.min(startIdx + 47, hourly.time.length - 1);
-            windows.push({ from: hourly.time[windowStart.idx], to: hourly.time[endIdx], status: windowStart.status });
+        if (inWindow && lastDayIdx != null) {
+            windows.push({ from: hourly.time[windowStart.idx], to: hourly.time[lastDayIdx], status: windowStart.status });
         }
         return windows;
     }
