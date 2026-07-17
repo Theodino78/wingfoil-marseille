@@ -2,7 +2,8 @@
   "meta": {
     "description": "Spots wing foil débutant autour de Marseille",
     "wind_unit": "knots",
-    "beginner_wind": { "min": 12, "ideal_min": 15, "ideal_max": 18, "max": 22, "gust_max": 28 },
+    "rider": { "weight_kg": 64, "level": "beginner" },
+    "wind": { "min": 13, "ideal_min": 16, "ideal_max": 20, "max": 23, "gust_max": 28 },
     "updated": "2026-07-16"
   },
   "spots": [
