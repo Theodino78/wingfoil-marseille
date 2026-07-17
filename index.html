@@ -516,12 +516,20 @@
             windowsHtml = '<div style="color:var(--red);font-size:0.75rem;">Aucune fenêtre dans les 48h</div>';
         }
 
-        // Trend summary text
-        const avgWind = hourly.wind_speed_10m.slice(idx, idx + 12).filter(v => v != null);
-        const avg = avgWind.length ? Math.round(avgWind.reduce((a, b) => a + b, 0) / avgWind.length) : '?';
-        const maxWind = avgWind.length ? Math.round(Math.max(...avgWind)) : '?';
-        const dominantDir = hourly.wind_direction_10m.slice(idx, idx + 12).filter(v => v != null);
-        const avgDir = dominantDir.length ? Math.round(dominantDir.reduce((a, b) => a + b, 0) / dominantDir.length) : 0;
+        // Trend summary over 48h daytime hours only
+        let winds48 = [], dirs48 = [];
+        for (let i = idx; i < Math.min(idx + 48, hourly.time.length); i++) {
+            const h = new Date(hourly.time[i]).getHours();
+            if (h < 7 || h > 20) continue;
+            if (hourly.wind_speed_10m[i] != null) winds48.push(hourly.wind_speed_10m[i]);
+            if (hourly.wind_direction_10m[i] != null) dirs48.push(hourly.wind_direction_10m[i]);
+        }
+        const avg = winds48.length ? Math.round(winds48.reduce((a, b) => a + b, 0) / winds48.length) : '?';
+        const maxWind = winds48.length ? Math.round(Math.max(...winds48)) : '?';
+        // Circular mean for direction
+        const sinSum = dirs48.reduce((s, d) => s + Math.sin(d * Math.PI / 180), 0);
+        const cosSum = dirs48.reduce((s, d) => s + Math.cos(d * Math.PI / 180), 0);
+        const avgDir = dirs48.length ? (Math.round((Math.atan2(sinSum, cosSum) * 180 / Math.PI) + 360) % 360) : 0;
 
         // J+5 trend
         const j5 = computeJ5Trend(hourly, idx, spot);
