@@ -7,7 +7,7 @@
     "updated": "2026-07-16"
   },
   "spots": [
-    { "name": "Le Jaï", "zone": "Étang de Berre", "water": "flat", "level": "beginner", "lat": 43.438, "lon": 5.105, "favorable_dir": [[250, 290]], "notes": "Spot école de référence" },
+    { "name": "Le Jaï", "zone": "Étang de Berre", "water": "flat", "level": "beginner", "lat": 43.438, "lon": 5.105, "favorable_dir": [[250, 360]], "notes": "Spot école de référence — Mistral NW/NNW + Ponant W" },
     { "name": "Plage des Marettes", "zone": "Étang de Berre — Vitrolles", "water": "flat", "level": "beginner", "lat": 43.445, "lon": 5.250, "favorable_dir": [[290, 340]], "notes": "Ponton bois, sable" },
     { "name": "Plage de Ferrières", "zone": "Étang de Berre — Martigues", "water": "flat", "level": "beginner", "lat": 43.405, "lon": 5.055, "favorable_dir": [[120, 180]], "notes": "Onshore par SE, retour plage facile" },
     { "name": "Anse des Laurons", "zone": "Côte Bleue — Martigues", "water": "protected_sea", "level": "beginner", "lat": 43.330, "lon": 5.050, "favorable_dir": [[290, 340]], "notes": "Eau profonde, sûr pour apprendre en mer" },
