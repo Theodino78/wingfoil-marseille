@@ -226,13 +226,21 @@
             font-weight: 700;
             font-size: 0.75rem;
         }
+        .fc-block .fc-gust {
+            font-weight: 600;
+            font-size: 0.65rem;
+            opacity: 0.7;
+        }
         .fc-block .fc-dir {
             font-size: 0.6rem;
             color: var(--muted);
         }
         .fc-block.fc-go .fc-wind { color: var(--green); }
+        .fc-block.fc-go .fc-gust { color: var(--green); }
         .fc-block.fc-marginal .fc-wind { color: var(--orange); }
+        .fc-block.fc-marginal .fc-gust { color: var(--orange); }
         .fc-block.fc-no .fc-wind { color: var(--red); }
+        .fc-block.fc-no .fc-gust { color: var(--red); }
         .fc-block.fc-night { background: rgba(0,0,0,0.2); }
         .fc-day-sep {
             min-width: 2px;
@@ -507,6 +515,7 @@
             timelineHtml += `<div class="fc-block fc-${s} ${isNight ? 'fc-night' : ''}">
                 <span class="fc-time">${h}h</span>
                 <span class="fc-wind">${ws != null ? Math.round(ws) : '-'}</span>
+                <span class="fc-gust">${wg != null ? Math.round(wg) : '-'}</span>
                 <span class="fc-dir">${wd != null ? dirToLabel(wd) : ''}</span>
             </div>`;
         }
@@ -598,7 +607,7 @@
                     </div>
                 </div>
                 <div class="forecast-section">
-                    <div class="forecast-label">Prévision heure par heure (48h)</div>
+                    <div class="forecast-label">Prévision heure par heure (48h) — <span style="font-weight:700">vent</span> / <span style="opacity:0.7">rafales</span></div>
                     <div class="forecast-timeline">${timelineHtml}</div>
                 </div>
                 <div class="forecast-section" style="margin-top:8px;">
